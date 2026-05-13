@@ -182,6 +182,71 @@ textarea {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
+  gap: 10px;
+}
+
+.experience-editor input,
+.experience-editor textarea {
+  font-size: 0.9rem;
+}
+
+.date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.date-label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.date-label input[type="month"] {
+  width: 100%;
+  padding: 9px 10px;
+  font-size: 0.88rem;
+}
+
+.date-label input[type="month"]:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  background: var(--background);
+}
+
+.present-label {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  margin-top: -2px;
+}
+
+.present-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--brand);
+  margin: 0;
+}
+
+.preview-column {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+
+.preview-toolbar {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .resume-preview {
@@ -350,4 +415,39 @@ textarea {
 
 .updated {
   color: var(--muted);
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+  }
+
+  .topbar,
+  .notice,
+  .editor-panel,
+  .preview-toolbar {
+    display: none !important;
+  }
+
+  .app-shell {
+    width: 100%;
+    padding: 0;
+  }
+
+  .workspace {
+    display: block;
+  }
+
+  .preview-column {
+    display: block;
+  }
+
+  .resume-preview {
+    border: none;
+    border-radius: 0;
+    min-height: unset;
+    padding: 0;
+  }
 }

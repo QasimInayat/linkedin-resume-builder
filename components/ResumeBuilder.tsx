@@ -10,15 +10,37 @@ type Props = {
 type Experience = {
   role: string;
   company: string;
-  dates: string;
+  startDate: string;
+  endDate: string;
+  current: boolean;
   details: string;
 };
 
 type Education = {
   degree: string;
   institution: string;
-  dates: string;
+  startDate: string;
+  endDate: string;
+  current: boolean;
 };
+
+function formatDate(value: string) {
+  if (!value) return "";
+  const [year, month] = value.split("-");
+  return new Date(Number(year), Number(month) - 1).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function formatDateRange(startDate: string, endDate: string, current: boolean) {
+  const start = formatDate(startDate);
+  const end = current ? "Present" : formatDate(endDate);
+  if (!start && !end) return "";
+  if (!start) return end;
+  if (!end) return start;
+  return `${start} – ${end}`;
+}
 
 export default function ResumeBuilder({ profile }: Props) {
   const [name, setName] = useState(profile?.name || "Your Name");
@@ -33,14 +55,18 @@ export default function ResumeBuilder({ profile }: Props) {
     {
       degree: "Degree or certification",
       institution: "Institution name",
-      dates: "2019 - 2023"
+      startDate: "2019-09",
+      endDate: "2023-06",
+      current: false
     }
   ]);
   const [experience, setExperience] = useState<Experience[]>([
     {
       role: "Current or recent role",
       company: "Company name",
-      dates: "2023 - Present",
+      startDate: "2023-01",
+      endDate: "",
+      current: true,
       details: "Describe measurable impact, core responsibilities, and tools used."
     }
   ]);
@@ -54,13 +80,13 @@ export default function ResumeBuilder({ profile }: Props) {
     [skills]
   );
 
-  function updateExperience(index: number, key: keyof Experience, value: string) {
+  function updateExperience(index: number, key: keyof Experience, value: string | boolean) {
     setExperience((items) =>
       items.map((item, itemIndex) => (itemIndex === index ? { ...item, [key]: value } : item))
     );
   }
 
-  function updateEducation(index: number, key: keyof Education, value: string) {
+  function updateEducation(index: number, key: keyof Education, value: string | boolean) {
     setEducation((items) =>
       items.map((item, itemIndex) => (itemIndex === index ? { ...item, [key]: value } : item))
     );
@@ -72,7 +98,9 @@ export default function ResumeBuilder({ profile }: Props) {
       {
         degree: "Degree or certification",
         institution: "Institution name",
-        dates: "Start - End"
+        startDate: "",
+        endDate: "",
+        current: false
       }
     ]);
   }
@@ -83,7 +111,9 @@ export default function ResumeBuilder({ profile }: Props) {
       {
         role: "Role title",
         company: "Company name",
-        dates: "Start - End",
+        startDate: "",
+        endDate: "",
+        current: false,
         details: "Add your best outcome, metric, or responsibility."
       }
     ]);
@@ -146,11 +176,33 @@ export default function ResumeBuilder({ profile }: Props) {
               value={item.institution}
               onChange={(event) => updateEducation(index, "institution", event.target.value)}
             />
-            <input
-              aria-label="Dates"
-              value={item.dates}
-              onChange={(event) => updateEducation(index, "dates", event.target.value)}
-            />
+            <div className="date-row">
+              <label className="date-label">
+                Start
+                <input
+                  type="month"
+                  value={item.startDate}
+                  onChange={(event) => updateEducation(index, "startDate", event.target.value)}
+                />
+              </label>
+              <label className="date-label">
+                End
+                <input
+                  type="month"
+                  value={item.endDate}
+                  disabled={item.current}
+                  onChange={(event) => updateEducation(index, "endDate", event.target.value)}
+                />
+              </label>
+              <label className="present-label">
+                <input
+                  type="checkbox"
+                  checked={item.current}
+                  onChange={(event) => updateEducation(index, "current", event.target.checked)}
+                />
+                Present
+              </label>
+            </div>
           </fieldset>
         ))}
 
@@ -173,11 +225,33 @@ export default function ResumeBuilder({ profile }: Props) {
               value={item.company}
               onChange={(event) => updateExperience(index, "company", event.target.value)}
             />
-            <input
-              aria-label="Dates"
-              value={item.dates}
-              onChange={(event) => updateExperience(index, "dates", event.target.value)}
-            />
+            <div className="date-row">
+              <label className="date-label">
+                Start
+                <input
+                  type="month"
+                  value={item.startDate}
+                  onChange={(event) => updateExperience(index, "startDate", event.target.value)}
+                />
+              </label>
+              <label className="date-label">
+                End
+                <input
+                  type="month"
+                  value={item.endDate}
+                  disabled={item.current}
+                  onChange={(event) => updateExperience(index, "endDate", event.target.value)}
+                />
+              </label>
+              <label className="present-label">
+                <input
+                  type="checkbox"
+                  checked={item.current}
+                  onChange={(event) => updateExperience(index, "current", event.target.checked)}
+                />
+                Present
+              </label>
+            </div>
             <textarea
               aria-label="Details"
               value={item.details}
@@ -187,6 +261,13 @@ export default function ResumeBuilder({ profile }: Props) {
           </fieldset>
         ))}
       </form>
+
+      <div className="preview-column">
+      <div className="preview-toolbar">
+        <button className="primary-button" type="button" onClick={() => window.print()}>
+          Download PDF
+        </button>
+      </div>
 
       <article className="resume-preview" aria-label="Resume preview">
         <header className="resume-header">
@@ -225,10 +306,10 @@ export default function ResumeBuilder({ profile }: Props) {
         <section>
           <h3>Experience</h3>
           {experience.map((item, index) => (
-            <div className="resume-item" key={`${item.company}-${index}`}>
+            <div className="resume-item" key={`exp-${index}`}>
               <div>
                 <strong>{item.role}</strong>
-                <span>{item.dates}</span>
+                <span>{formatDateRange(item.startDate, item.endDate, item.current)}</span>
               </div>
               <p>{item.company}</p>
               <p>{item.details}</p>
@@ -242,13 +323,14 @@ export default function ResumeBuilder({ profile }: Props) {
             <div className="resume-item" key={`edu-${index}`}>
               <div>
                 <strong>{item.degree}</strong>
-                <span>{item.dates}</span>
+                <span>{formatDateRange(item.startDate, item.endDate, item.current)}</span>
               </div>
               <p>{item.institution}</p>
             </div>
           ))}
         </section>
       </article>
+      </div>
     </section>
   );
 }
